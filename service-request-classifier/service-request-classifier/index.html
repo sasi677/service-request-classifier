@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Request Classifier</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:32rem;margin:2rem auto;padding:0 1rem}
+input,button{font-size:1rem;padding:.6rem;width:100%;box-sizing:border-box;margin-top:.5rem}
+meter{width:100%}
+</style>
+</head>
+<body>
+<h1>Service Request Classifier</h1>
+<form id="form">
+<input id="text" placeholder="My AC is not cooling" required>
+<button>Find service</button>
+</form>
+<div id="out"></div>
+<script src="predict.js"></script>
+<script>
+const model = fetch("model.json").then(r => r.json());
+document.getElementById("form").onsubmit = async e => {
+  e.preventDefault();
+  const result = predict(await model, document.getElementById("text").value);
+  document.getElementById("out").innerHTML = `<h2>${result[0][0]}</h2>` +
+    result.map(([c, p]) => `<p>${c}: ${Math.round(p * 100)}%<meter value="${p}"></meter></p>`).join("");
+};
+</script>
+</body>
+</html>
